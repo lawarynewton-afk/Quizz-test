@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUIZILAA | Ultimate 60</title>
+<style>
+:root {
+  --bg-color: #fdfaf0;
+  --primary: #2563eb;
+  --dark: #1a1a1a;
+  --white: #ffffff;
+  --correct: #00c853;
+  --wrong: #ff1744;
+  --accent: #fbbf24;
+  --easy: #4caf50;
+  --medium: #ff9800;
+  --hard: #f44336;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--bg-color);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* --- LOGO --- */
+.navbar { width: 100%; max-width: 450px; display: flex; justify-content: center; padding: 20px; }
+.brand-name { font-size: 28px; font-weight: 900; color: #1a365d; letter-spacing: -1px; text-transform: uppercase; }
+
+/* --- APP CONTAINER --- */
+.app {
+  width: 90%;
+  max-width: 420px;
+  background: var(--white);
+  border: 4px solid var(--dark);
+  border-radius: 24px;
+  padding: 25px;
+  box-shadow: 8px 8px 0px var(--dark);
+  margin-bottom: 40px;
+}
+
+.badge-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+.badge {
+  background: #00d4ff;
+  padding: 5px 15px;
+  border-radius: 20px;
+  font-weight: 900;
+  font-size: 12px;
+  border: 2px solid var(--dark);
+}
+
+/* --- DIFFICULTY LABELS --- */
+.diff-badge {
+    padding: 4px 10px;
+    border-radius: 8px;
+    color: white;
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    border: 2px solid var(--dark);
+}
+.lvl-easy { background: var(--easy); }
+.lvl-medium { background: var(--medium); }
+.lvl-hard { background: var(--hard); }
+
+h2 { font-size: 20px; margin-bottom: 20px; line-height: 1.3; color: var(--dark); }
+
+/* --- CIRCULAR PROGRESS --- */
+.circular-container { position: relative; width: 140px; height: 140px; margin: 0 auto 20px; }
+svg { width: 140px; height: 140px; transform: rotate(-90deg); }
+circle { fill: none; stroke-width: 12; stroke-linecap: round; }
+.bg { stroke: #eee; }
+.prog { stroke: var(--primary); stroke-dasharray: 408; stroke-dashoffset: 408; transition: stroke-dashoffset 1.5s ease-in-out; }
+.score-mid { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+.score-mid b { font-size: 32px; display: block; }
+
+/* --- REVIEW SECTION --- */
+.review-list { text-align: left; margin-top: 25px; border-top: 3px solid var(--dark); padding-top: 20px; }
+.review-card { 
+    background: #fff; 
+    border: 2px solid var(--dark); 
+    border-radius: 15px; 
+    padding: 15px; 
+    margin-bottom: 15px;
+}
+.expl { font-size: 12px; background: #f0f7ff; padding: 10px; border-radius: 8px; border-left: 4px solid var(--primary); margin-top: 10px; color: #444; }
+
+/* --- BUTTONS --- */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ans-btn {
+  all: unset; cursor: pointer; background: white; border: 3px solid var(--dark);
+  border-radius: 12px; padding: 15px 10px; font-weight: 700; text-align: center;
+  font-size: 14px; box-shadow: 0 4px 0 var(--dark); transition: 0.1s;
+}
+.ans-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--dark); }
+.selected { background: #e0e7ff !important; border-color: var(--primary) !important; }
+.hide { display: none; }
+#next-btn { background: var(--accent); padding: 12px 25px; border-radius: 12px; border: 3px solid var(--dark); font-weight: 900; cursor: pointer; float: right; margin-top: 20px; box-shadow: 0 4px 0 var(--dark); }
+</style>
+</head>
+<body>
+
+<div class="navbar">
+    <div class="brand-name">QUIZILAA</div>
+</div>
+
+<div class="app">
+    <div id="cat-screen">
+        <div class="badge">CATEGORY</div>
+        <h2>Select your challenge:</h2>
+        <div class="grid">
+            <button class="ans-btn" onclick="start('tv')">📺 TV Shows</button>
+            <button class="ans-btn" onclick="start('marvel')">🦸 Marvel</button>
+            <button class="ans-btn" onclick="start('pokemon')">⚡ Pokémon</button>
+            <button class="ans-btn" onclick="start('movies')">🎬 Movies</button>
+            <button class="ans-btn" onclick="start('gaming')">🎮 Gaming</button>
+            <button class="ans-btn" onclick="start('science')">🚀 Science</button>
+        </div>
+    </div>
+
+    <div id="quiz-screen" class="hide">
+        <div class="badge-row">
+            <div class="badge" id="cat-title">QUIZ</div>
+            <div id="difficulty-display" class="diff-badge">LEVEL</div>
+        </div>
+        <h2 id="q-space">Question?</h2>
+        <div id="ans-space" class="grid"></div>
+        <button id="next-btn" class="hide" onclick="goNext()">Next →</button>
+        <div style="clear:both"></div>
+    </div>
+
+    <div id="res-screen" class="hide" style="text-align:center;">
+        <div class="badge">SCORECARD</div>
+        <div class="circular-container">
+            <svg><circle class="bg" cx="70" cy="70" r="65"></circle><circle class="prog" id="circ" cx="70" cy="70" r="65"></circle></svg>
+            <div class="score-mid"><b id="final-num">0/10</b></div>
+        </div>
+        <div id="mistake-log" class="review-list"></div>
+        <button class="ans-btn" onclick="location.reload()" style="width:100%; background:var(--primary); color:white; margin-top:20px; box-shadow: 0 4px 0 #123e96;">New Game</button>
+    </div>
+</div>
+
+<script>
+const data = {
+    tv: [
+        {q:"Ross’s sister in Friends?", a:[{t:"Rachel"},{t:"Monica",c:1},{t:"Phoebe"}], e:"Monica Geller is Ross's younger sister, a chef, and a neat freak.", d:"Easy"},
+        {q:"Chemistry teacher drug lord?", a:[{t:"Walter White",c:1},{t:"Jesse"},{t:"Saul"}], e:"Walter White became Heisenberg in 'Breaking Bad' to earn money for his family.", d:"Easy"},
+        {q:"Stranger Things: Eleven's food?", a:[{t:"Eggo Waffles",c:1},{t:"Pizza"},{t:"Burgers"}], e:"Eleven has a famous obsession with frozen Eggo waffles.", d:"Easy"},
+        {q:"Money Heist: Professor's name?", a:[{t:"Sergio",c:1},{t:"Andres"},{t:"Berlin"}], e:"Sergio Marquina is the mastermind who coordinates the heists.", d:"Medium"},
+        {q:"Parks & Rec: Town name?", a:[{t:"Pawnee",c:1},{t:"Eagleton"},{t:"Quahog"}], e:"Pawnee is the fictional Indiana town where Leslie Knope works.", d:"Medium"},
+        {q:"Succession: Logan's company?", a:[{t:"Waystar Royco",c:1},{t:"NewsCorp"},{t:"E-Corp"}], e:"Waystar Royco is the media empire Logan Roy refuses to give up.", d:"Hard"},
+        {q:"Sherlock's landlady name?", a:[{t:"Mrs. Hudson",c:1},{t:"Mrs. Adler"},{t:"Molly"}], e:"Mrs. Hudson owns the flat at 221B Baker Street.", d:"Medium"},
+        {q:"The Office: US Branch City?", a:[{t:"Scranton",c:1},{t:"Buffalo"},{t:"Albany"}], e:"The show is set in Scranton, Pennsylvania, at Dunder Mifflin.", d:"Easy"},
+        {q:"HIMYM: Who is the mother?", a:[{t:"Tracy",c:1},{t:"Robin"},{t:"Victoria"}], e:"Tracy McConnell is the titular mother revealed in the finale.", d:"Hard"},
+        {q:"Dark: Name of the town?", a:[{t:"Winden",c:1},{t:"Berlin"},{t:"Munich"}], e:"Winden is the German town where the timeline collapses.", d:"Hard"}
+    ],
+    marvel: [
+        {q:"Iron Man's real name?", a:[{t:"Tony Stark",c:1},{t:"Steve Rogers"},{t:"Bruce Banner"}], e:"Tony Stark revealed his identity to the world in the first film.", d:"Easy"},
+        {q:"Captain America's shield?", a:[{t:"Vibranium",c:1},{t:"Steel"},{t:"Adamantium"}], e:"Vibranium comes from Wakanda and absorbs all vibration.", d:"Easy"},
+        {q:"Thor's brother?", a:[{t:"Loki",c:1},{t:"Odin"},{t:"Hulk"}], e:"Loki is the God of Mischief and Thor's adopted brother.", d:"Easy"},
+        {q:"Soul Stone planet?", a:[{t:"Vormir",c:1},{t:"Titan"},{t:"Knowhere"}], e:"Red Skull guards the Soul Stone on the planet Vormir.", d:"Medium"},
+        {q:"AI after JARVIS?", a:[{t:"Friday",c:1},{t:"Karen"},{t:"Edith"}], e:"Friday (F.R.I.D.A.Y) became Tony's primary AI interface.", d:"Medium"},
+        {q:"Ebony Maw's species?", a:[{t:"Fomalhauti",c:1},{t:"Kree"},{t:"Skrull"}], e:"Ebony Maw is a member of the Fomalhauti and Black Order.", d:"Hard"},
+        {q:"Doctor Strange plate code?", a:[{t:"MANGD",c:1},{t:"STARK"},{t:"WIZRD"}], e:"It stands for 'Medical Angelist Degree' from his surgery days.", d:"Hard"},
+        {q:"Ant-Man: Second hero?", a:[{t:"Scott Lang",c:1},{t:"Hank Pym"},{t:"Luis"}], e:"Scott Lang is the ex-con who takes over the Ant-Man mantle.", d:"Easy"},
+        {q:"Vision's head stone?", a:[{t:"Mind Stone",c:1},{t:"Power"},{t:"Soul"}], e:"The Mind Stone gave Vision life and his energy powers.", d:"Medium"},
+        {q:"Star-Lord's ship name?", a:[{t:"Milano",c:1},{t:"Bebop"},{t:"Enterprise"}], e:"Peter Quill named it after Alyssa Milano.", d:"Hard"}
+    ],
+    pokemon: [
+        {q:"National Dex #001?", a:[{t:"Bulbasaur",c:1},{t:"Pikachu"},{t:"Charmander"}], e:"Bulbasaur is the very first entry in the Kanto Pokedex.", d:"Easy"},
+        {q:"Pikachu's type?", a:[{t:"Electric",c:1},{t:"Fire"},{t:"Grass"}], e:"Pikachu is the Electric-type mascot of the entire franchise.", d:"Easy"},
+        {q:"Ash's Pallet Town rival?", a:[{t:"Gary",c:1},{t:"Paul"},{t:"Blue"}], e:"Gary Oak is the arrogant grandson of Professor Oak.", d:"Easy"},
+        {q:"First Pokemon designed?", a:[{t:"Rhydon",c:1},{t:"Pikachu"},{t:"Mew"}], e:"Rhydon was the first Pokémon created by the developers.", d:"Medium"},
+        {q:"The Alpha Pokemon?", a:[{t:"Arceus",c:1},{t:"Mewtwo"},{t:"Dialga"}], e:"Arceus is said to have created the entire Pokémon universe.", d:"Medium"},
+        {q:"Total Unown forms?", a:[{t:"28",c:1},{t:"26"},{t:"30"}], e:"Includes 26 letters plus '?' and '!' symbols.", d:"Hard"},
+        {q:"Lt. Surge's Gym City?", a:[{t:"Vermilion",c:1},{t:"Saffron"},{t:"Pewter"}], e:"Lt. Surge is the 'Lightning American' of Vermilion City.", d:"Medium"},
+        {q:"Gold/Silver final boss?", a:[{t:"Red",c:1},{t:"Lance"},{t:"Blue"}], e:"Red waits for the player at the peak of Mt. Silver.", d:"Hard"},
+        {q:"Scyther evolution?", a:[{t:"Scizor",c:1},{t:"Pinsir"},{t:"Steelix"}], e:"Scyther evolves into Scizor when traded with a Metal Coat.", d:"Medium"},
+        {q:"Snorlax category?", a:[{t:"Sleeping",c:1},{t:"Lazy"},{t:"Hungry"}], e:"Snorlax is the Sleeping Pokémon and loves to block paths.", d:"Hard"}
+    ],
+    movies: [
+        {q:"First Pixar movie?", a:[{t:"Toy Story",c:1},{t:"Cars"},{t:"Up"}], e:"Toy Story (1995) was the first full computer-animated feature.", d:"Easy"},
+        {q:"Die Hard building name?", a:[{t:"Nakatomi Plaza",c:1},{t:"Stark Tower"},{t:"Wayne Ent."}], e:"John McClane saves his wife from Nakatomi Plaza.", d:"Easy"},
+        {q:"Director of Titanic?", a:[{t:"James Cameron",c:1},{t:"Spielberg"},{t:"Nolan"}], e:"Cameron also directed Avatar and The Terminator.", d:"Easy"},
+        {q:"Matrix: Truth pill color?", a:[{t:"Red",c:1},{t:"Blue"},{t:"Yellow"}], e:"The Red pill reveals the harsh truth of the real world.", d:"Easy"},
+        {q:"Shortest Best Picture?", a:[{t:"Marty",c:1},{t:"Rocky"},{t:"Crash"}], e:"The 1955 film Marty is only 90 minutes long.", d:"Medium"},
+        {q:"Black Panther Oscar wins?", a:[{t:"3",c:1},{t:"1"},{t:"0"}], e:"It was the first MCU film to win multiple Oscars.", d:"Medium"},
+        {q:"Agent 007 real name?", a:[{t:"James Bond",c:1},{t:"Ethan Hunt"},{t:"Bourne"}], e:"Bond is a British Secret Service agent created by Ian Fleming.", d:"Easy"},
+        {q:"LOTR Wizard?", a:[{t:"Gandalf",c:1},{t:"Dumbledore"},{t:"Merlin"}], e:"Gandalf the Grey is a central member of the Fellowship.", d:"Easy"},
+        {q:"Gone with the Wind quote?", a:[{t:"Damn",c:1},{t:"Gone"},{t:"War"}], e:"'Frankly, my dear, I don't give a damn' is the famous line.", d:"Hard"},
+        {q:"Batman's real name?", a:[{t:"Bruce Wayne",c:1},{t:"Clark Kent"},{t:"Peter Parker"}], e:"Bruce Wayne took the mantle of Batman to fight crime.", d:"Easy"}
+    ],
+    gaming: [
+        {q:"Best selling console?", a:[{t:"PS2",c:1},{t:"Wii"},{t:"Switch"}], e:"PlayStation 2 sold over 155 million units worldwide.", d:"Easy"},
+        {q:"Mario's brother?", a:[{t:"Luigi",c:1},{t:"Wario"},{t:"Bowser"}], e:"Luigi is the green-clad brother who is often scared.", d:"Easy"},
+        {q:"Master Chief's game?", a:[{t:"Halo",c:1},{t:"Doom"},{t:"Destiny"}], e:"Master Chief is the face of Xbox's flagship shooter.", d:"Easy"},
+        {q:"First game in space?", a:[{t:"Tetris",c:1},{t:"Pong"},{t:"Asteroids"}], e:"A Game Boy with Tetris was taken to the ISS in 1993.", d:"Medium"},
+        {q:"Konami Code end?", a:[{t:"B, A",c:1},{t:"A, B"},{t:"X, Y"}], e:"Up, Up, Down, Down, Left, Right, Left, Right, B, A, Start.", d:"Medium"},
+        {q:"Pac-Man high score?", a:[{t:"3,333,360",c:1},{t:"1,000,000"},{t:"5m"}], e:"This is the maximum possible score in a perfect game.", d:"Hard"},
+        {q:"Kratos' son name?", a:[{t:"Atreus",c:1},{t:"Zeus"},{t:"Baldur"}], e:"Kratos calls him 'Boy' throughout the 2018 game.", d:"Medium"},
+        {q:"Sekiro final boss?", a:[{t:"Isshin",c:1},{t:"Genichiro"},{t:"Owl"}], e:"Isshin Ashina, the Sword Saint, is the final challenge.", d:"Hard"},
+        {q:"Minecraft world builder?", a:[{t:"Steve",c:1},{t:"Alex"},{t:"Creeper"}], e:"Steve is the default male player character in Minecraft.", d:"Easy"},
+        {q:"Uncharted developer?", a:[{t:"Naughty Dog",c:1},{t:"Rockstar"},{t:"Ubisoft"}], e:"Naughty Dog created both Uncharted and The Last of Us.", d:"Medium"}
+    ],
+    science: [
+        {q:"The Red Planet?", a:[{t:"Mars",c:1},{t:"Venus"},{t:"Jupiter"}], e:"Iron oxide on the surface gives Mars its red color.", d:"Easy"},
+        {q:"Water's formula?", a:[{t:"H2O",c:1},{t:"CO2"},{t:"O2"}], e:"Two hydrogen atoms and one oxygen atom make water.", d:"Easy"},
+        {q:"Approx. Speed of Light?", a:[{t:"300k km/s",c:1},{t:"100k"},{t:"500k"}], e:"Light travels at roughly 300,000 kilometers per second.", d:"Medium"},
+        {q:"Rarest human blood type?", a:[{t:"AB-",c:1},{t:"O-"},{t:"B+"}], e:"AB Negative is found in less than 1% of the population.", d:"Medium"},
+        {q:"Absolute zero in Celsius?", a:[{t:"-273.15",c:1},{t:"0"},{t:"-100"}], e:"Molecular motion stops at this theoretical temperature.", d:"Hard"},
+        {q:"Most abundant gas?", a:[{t:"Nitrogen",c:1},{t:"Oxygen"},{t:"CO2"}], e:"Nitrogen makes up about 78% of Earth's atmosphere.", d:"Medium"},
+        {q:"Liquid metal at room temp?", a:[{t:"Mercury",c:1},{t:"Lead"},{t:"Zinc"}], e:"Mercury is the only metal that is liquid at standard room temp.", d:"Easy"},
+        {q:"Largest planet?", a:[{t:"Jupiter",c:1},{t:"Saturn"},{t:"Neptune"}], e:"Jupiter is massive enough to fit all other planets inside twice.", d:"Easy"},
+        {q:"Brain part for balance?", a:[{t:"Cerebellum",c:1},{t:"Cerebrum"},{t:"Stem"}], e:"The cerebellum coordinates voluntary movements.", d:"Hard"},
+        {q:"Largest organ?", a:[{t:"Skin",c:1},{t:"Liver"},{t:"Lungs"}], e:"The skin covers the entire body, protecting it from germs.", d:"Medium"}
+    ]
+};
+
+let activeQ = [], curIdx = 0, score = 0, wrongs = [];
+
+function start(cat){
+    activeQ = data[cat].sort(()=>Math.random()-0.5);
+    document.getElementById('cat-screen').classList.add('hide');
+    document.getElementById('quiz-screen').classList.remove('hide');
+    document.getElementById('cat-title').innerText = cat.toUpperCase();
+    loadQ();
+}
+
+function loadQ(){
+    const q = activeQ[curIdx];
+    document.getElementById('q-space').innerText = q.q;
+    
+    const dBadge = document.getElementById('difficulty-display');
+    dBadge.innerText = q.d;
+    dBadge.className = `diff-badge lvl-${q.d.toLowerCase()}`;
+    
+    const shelf = document.getElementById('ans-space'); shelf.innerHTML = "";
+    q.a.forEach(ans => {
+        let b = document.createElement('button'); b.className = 'ans-btn';
+        b.innerText = ans.t;
+        b.onclick = () => {
+            document.querySelectorAll('.ans-btn').forEach(btn=>btn.classList.remove('selected'));
+            b.classList.add('selected'); b.val = ans;
+            document.getElementById('next-btn').classList.remove('hide');
+        };
+        shelf.appendChild(b);
+    });
+}
+
+function goNext(){
+    const picked = document.querySelector('.selected').val;
+    const q = activeQ[curIdx];
+    if(picked.c) score++;
+    else wrongs.push({ q: q.q, u: picked.t, r: q.a.find(ans=>ans.c).t, expl: q.e, d: q.d });
+
+    curIdx++;
+    if(curIdx < activeQ.length){ 
+        document.getElementById('next-btn').classList.add('hide'); 
+        loadQ(); 
+    }
+    else finish();
+}
+
+function finish(){
+    document.getElementById('quiz-screen').classList.add('hide');
+    document.getElementById('res-screen').classList.remove('hide');
+    const perc = score / activeQ.length;
+    document.getElementById('circ').style.strokeDashoffset = 408 - (408 * perc);
+    document.getElementById('final-num').innerText = `${score}/${activeQ.length}`;
+    
+    const log = document.getElementById('mistake-log');
+    log.innerHTML = wrongs.length === 0 ? "<h3>Perfect Score! 🏆</h3>" : "<h3>The Brain Brief:</h3>";
+    wrongs.forEach(m => {
+        log.innerHTML += `<div class="review-card">
+            <div class="diff-badge lvl-${m.d.toLowerCase()}" style="margin-bottom:8px; display:inline-block">${m.d}</div><br>
+            <b>${m.q}</b><br>
+            <small style="color:var(--wrong)">You said: ${m.u}</small> | <small style="color:var(--correct)">Fact: ${m.r}</small>
+            <div class="expl"><b>Why?</b> ${m.expl}</div>
+        </div>`;
+    });
+}
+</script>
+</body>
+</html>
